@@ -26,6 +26,7 @@ struct superblock {
 
 #define NDIRECT 12
 #define NINDIRECT (BSIZE / sizeof(uint))
+#define NDINDIRECT (NINDIRECT * NINDIRECT)   // keda 3mlna define lel doubly - indirect capacity (el hya btkhleny awsl le 256 x 256 block)
 #define MAXFILE (NDIRECT + NINDIRECT)
 
 // On-disk inode structure
