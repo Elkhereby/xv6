@@ -26,7 +26,7 @@ struct inode {
   short minor;
   short nlink;
   uint size;
-  uint addrs[NDIRECT+1];
+  uint addrs[NDIRECT+2];    //kan fl awl 12 direct w 1 indirect , delwa2ty ba2a 11 direct , 1 indirect , 1 doubly indirect
 };
 
 // map major device number to device functions.

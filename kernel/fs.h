@@ -24,9 +24,11 @@ struct superblock {
 
 #define FSMAGIC 0x10203040
 
-#define NDIRECT 12
+#define NDIRECT 11    // khlenaha 11 bdal 12 3shan ykon fe slot lel doubly indirect capacity
 #define NINDIRECT (BSIZE / sizeof(uint))
-#define MAXFILE (NDIRECT + NINDIRECT)
+#define NDINDIRECT (NINDIRECT * NINDIRECT)   // keda 3mlna define lel doubly indirect capacity (el hya btkhleny awsl le 256 x 256 block)
+#define MAXFILE (NDIRECT + NINDIRECT + NDINDIRECT) // MAXFILE , da akbr 3dd of data blocks ykon mwgod f file wahd , kan fl awl 12(direct) + 256(indirect) f edak 268 block
+                                                   // w laken delw2ty 3ndk 11(direct) + 256(indirect) + 65536(doubly indirect) f edak 65803 block
 
 // On-disk inode structure
 struct dinode {
@@ -35,7 +37,7 @@ struct dinode {
   short minor;          // Minor device number (T_DEVICE only)
   short nlink;          // Number of links to inode in file system
   uint size;            // Size of file (bytes)
-  uint addrs[NDIRECT+1];   // Data block addresses
+  uint addrs[NDIRECT+2];   // Data block addresses  (kan fl awl 12 direct w 1 indirect , delwa2ty ba2a 11 direct , 1 indirect , 1 doubly indirect)
 };
 
 // Inodes per block.
