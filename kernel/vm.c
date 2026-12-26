@@ -142,9 +142,39 @@ walkaddr(pagetable_t pagetable, uint64 va)
 
 
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
+// Print every valid entry in this table, then go down into its child tables.
+// level is 2 for the root and 0 for the bottom.
+// va is the first virtual address that this table covers.
+static void
+printlevel(pagetable_t pagetable, int level, uint64 va)
+{
+  // a page table has 512 entries
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pagetable[i];
+
+    // nothing mapped here, skip it
+    if((pte & PTE_V) == 0)
+      continue;
+
+    // the index tells us which part of the address space this entry is
+    uint64 entryva = va + ((uint64)i << PXSHIFT(level));
+    uint64 pa = PTE2PA(pte);
+
+    // one " .." for each step down the tree
+    for(int depth = level; depth <= 2; depth++)
+      printf(" ..");
+    printf("%p: pte %p pa %p\n", (void *)entryva, (void *)pte, (void *)pa);
+
+    // no R, W or X means this entry points to another table
+    if(!PTE_LEAF(pte))
+      printlevel((pagetable_t)pa, level - 1, entryva);
+  }
+}
+
 void
 vmprint(pagetable_t pagetable) {
-  // your code here
+  printf("page table %p\n", (void *)pagetable);
+  printlevel(pagetable, 2, 0);
 }
 #endif
 
