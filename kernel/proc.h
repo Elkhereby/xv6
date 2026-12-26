@@ -85,6 +85,10 @@ enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
 struct proc {
   struct spinlock lock;
 
+  //edit start*********************************************
+  struct usyscall *procpidpage; // Pointer to the process's PID page
+  //edit end***********************************************
+
   // p->lock must be held when using these:
   enum procstate state;        // Process state
   void *chan;                  // If non-zero, sleeping on chan
