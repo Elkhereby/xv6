@@ -145,6 +145,19 @@ walkaddr(pagetable_t pagetable, uint64 va)
 void
 vmprint(pagetable_t pagetable) {
   // your code here
+  printf("page table %p\n", (void *)pagetable);
+
+  // a page table has 512 entries
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pagetable[i];
+
+    // nothing mapped here, skip it
+    if((pte & PTE_V) == 0)
+      continue;
+
+    uint64 va = (uint64)i << PXSHIFT(2);
+    printf(" ..%p: pte %p pa %p\n", (void *)va, (void *)pte, (void *)PTE2PA(pte));
+  }
 }
 #endif
 
