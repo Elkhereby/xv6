@@ -27,7 +27,8 @@ struct superblock {
 #define NDIRECT 11    // khlenaha 11 bdal 12 3shan ykon fe slot lel doubly indirect capacity
 #define NINDIRECT (BSIZE / sizeof(uint))
 #define NDINDIRECT (NINDIRECT * NINDIRECT)   // keda 3mlna define lel doubly indirect capacity (el hya btkhleny awsl le 256 x 256 block)
-#define MAXFILE (NDIRECT + NINDIRECT)
+#define MAXFILE (NDIRECT + NINDIRECT + NDINDIRECT) // MAXFILE , da akbr 3dd of data blocks ykon mwgod f file wahd , kan fl awl 12(direct) + 256(indirect) f edak 268 block
+                                                   // w laken delw2ty 3ndk 11(direct) + 256(indirect) + 65536(doubly indirect) f edak 65803 block
 
 // On-disk inode structure
 struct dinode {
