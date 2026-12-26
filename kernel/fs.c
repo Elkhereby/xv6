@@ -503,6 +503,24 @@ free_indirect(uint dev, uint addr)
   bfree(dev, addr);
 }
 
+// Free a doubly-indirect block: each entry in it is the address of
+// an indirect block.
+static void
+free_double_indirect(uint dev, uint addr)
+{
+  struct buf *bp;
+  uint *a;
+  int i;
+
+  bp = bread(dev, addr);
+  a = (uint*)bp->data;
+  for(i = 0; i < NINDIRECT; i++){
+    if(a[i])
+      free_indirect(dev, a[i]);
+  }
+  brelse(bp);
+  bfree(dev, addr);
+}
 
 // Truncate inode (discard contents).
 // Caller must hold ip->lock.
@@ -521,6 +539,10 @@ itrunc(struct inode *ip)
   if(ip->addrs[NDIRECT]){
     free_indirect(ip->dev, ip->addrs[NDIRECT]);
     ip->addrs[NDIRECT] = 0;
+  }
+  if(ip->addrs[NDIRECT+1]){
+    free_double_indirect(ip->dev, ip->addrs[NDIRECT+1]);
+    ip->addrs[NDIRECT+1] = 0;
   }
   ip->size = 0;
   iupdate(ip);
