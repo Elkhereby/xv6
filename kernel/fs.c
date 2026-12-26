@@ -440,6 +440,47 @@ bmap(struct inode *ip, uint bn)
     return addr;
   }
 
+
+
+  bn -= NINDIRECT;
+
+  if(bn < NDINDIRECT){      // continue lw el block falls within the 65,536 blocks l2en de blocks t2dr twsalha
+    // e3ml load lel the doubly-indirect block, w allocate lw lazm t3ml
+    if((addr = ip->addrs[NDIRECT+1]) == 0){
+      addr = balloc(ip->dev);
+      if(addr == 0)
+        return 0;
+      ip->addrs[NDIRECT+1] = addr;
+    }
+
+    // Fl awl level ht2ra el top table w htkhtar el entry (bn / NINDIRECT) w b3den t3ml allocate le tany level table lw msh mwgod
+    bp = bread(ip->dev, addr);
+    a = (uint*)bp->data;
+    if((addr = a[bn / NINDIRECT]) == 0){
+      addr = balloc(ip->dev);
+      if(addr){
+        a[bn / NINDIRECT] = addr;
+        log_write(bp);
+      }
+    }
+    brelse(bp);      // ht3ml release lel top table w stop f halet en el disk ykon etmala
+    if(addr == 0)
+      return 0;
+
+    // el second level table da el bykon fe b2a address bta3 el data block nfso , f hgebo mno w bkhtar el entry kda (bn % NINDIRECT)
+    bp = bread(ip->dev, addr);
+    a = (uint*)bp->data;
+    if((addr = a[bn % NINDIRECT]) == 0){
+      addr = balloc(ip->dev);
+      if(addr){
+        a[bn % NINDIRECT] = addr;
+        log_write(bp);
+      }
+    }
+    brelse(bp);
+    return addr;
+  }
+
   panic("bmap: out of range");
 }
 
